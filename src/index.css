@@ -1,0 +1,161 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Agriculture Equipment Store Design System */
+
+@layer base {
+  :root {
+    --background: 45 30% 97%;
+    --foreground: 30 15% 15%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 30 15% 15%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 30 15% 15%;
+
+    --primary: 142 45% 28%;
+    --primary-foreground: 45 30% 97%;
+
+    --secondary: 30 35% 45%;
+    --secondary-foreground: 45 30% 97%;
+
+    --muted: 45 20% 92%;
+    --muted-foreground: 30 10% 45%;
+
+    --accent: 42 85% 55%;
+    --accent-foreground: 30 15% 15%;
+
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 45 20% 85%;
+    --input: 45 20% 85%;
+    --ring: 142 45% 28%;
+
+    --radius: 0.5rem;
+
+    /* Custom tokens */
+    --earth: 30 35% 30%;
+    --earth-light: 30 25% 85%;
+    --wheat: 42 85% 55%;
+    --wheat-light: 45 80% 90%;
+    --sky: 200 60% 50%;
+    --forest: 142 45% 28%;
+    --forest-dark: 142 50% 18%;
+
+    /* Gradients */
+    --gradient-hero: linear-gradient(135deg, hsl(142 45% 28%) 0%, hsl(142 50% 18%) 100%);
+    --gradient-card: linear-gradient(180deg, hsl(0 0% 100%) 0%, hsl(45 30% 97%) 100%);
+    --gradient-accent: linear-gradient(135deg, hsl(42 85% 55%) 0%, hsl(35 80% 50%) 100%);
+
+    /* Shadows */
+    --shadow-sm: 0 2px 8px -2px hsl(30 15% 15% / 0.08);
+    --shadow-md: 0 8px 24px -8px hsl(30 15% 15% / 0.12);
+    --shadow-lg: 0 16px 48px -12px hsl(30 15% 15% / 0.15);
+    --shadow-card: 0 4px 16px -4px hsl(142 45% 28% / 0.1);
+
+    --sidebar-background: 0 0% 98%;
+    --sidebar-foreground: 240 5.3% 26.1%;
+    --sidebar-primary: 240 5.9% 10%;
+    --sidebar-primary-foreground: 0 0% 98%;
+    --sidebar-accent: 240 4.8% 95.9%;
+    --sidebar-accent-foreground: 240 5.9% 10%;
+    --sidebar-border: 220 13% 91%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+
+  .dark {
+    --background: 30 15% 10%;
+    --foreground: 45 30% 95%;
+
+    --card: 30 15% 14%;
+    --card-foreground: 45 30% 95%;
+
+    --popover: 30 15% 14%;
+    --popover-foreground: 45 30% 95%;
+
+    --primary: 142 45% 45%;
+    --primary-foreground: 30 15% 10%;
+
+    --secondary: 30 25% 30%;
+    --secondary-foreground: 45 30% 95%;
+
+    --muted: 30 15% 20%;
+    --muted-foreground: 45 20% 60%;
+
+    --accent: 42 85% 55%;
+    --accent-foreground: 30 15% 10%;
+
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 30 15% 25%;
+    --input: 30 15% 25%;
+    --ring: 142 45% 45%;
+
+    --sidebar-background: 240 5.9% 10%;
+    --sidebar-foreground: 240 4.8% 95.9%;
+    --sidebar-primary: 224.3 76.3% 48%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 240 3.7% 15.9%;
+    --sidebar-accent-foreground: 240 4.8% 95.9%;
+    --sidebar-border: 240 3.7% 15.9%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-family: 'Inter', sans-serif;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: 'Playfair Display', serif;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply bg-primary text-primary-foreground hover:opacity-90 transition-all duration-300;
+  }
+
+  .btn-accent {
+    @apply bg-accent text-accent-foreground hover:opacity-90 transition-all duration-300 font-semibold;
+  }
+
+  .card-product {
+    @apply bg-card rounded-lg overflow-hidden transition-all duration-300 hover:scale-[1.02];
+    box-shadow: var(--shadow-card);
+  }
+
+  .card-product:hover {
+    box-shadow: var(--shadow-md);
+  }
+
+  .section-padding {
+    @apply py-16 md:py-24 px-4 md:px-8;
+  }
+
+  .gradient-text {
+    @apply bg-clip-text text-transparent;
+    background-image: var(--gradient-accent);
+  }
+}
