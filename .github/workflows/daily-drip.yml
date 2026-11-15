@@ -1,0 +1,99 @@
+name: Daily Commit Dripper
+
+on:
+  schedule:
+    # Run twice daily: 4:30 AM and 3:30 PM UTC (= 10:00 AM and 9:00 PM IST)
+    - cron: '30 4 * * *'
+    - cron: '30 15 * * *'
+  workflow_dispatch:
+    inputs:
+      num_commits:
+        description: 'Number of commits to drip (leave empty for random 1-3)'
+        required: false
+        default: ''
+      force:
+        description: 'Force drip even if already committed today'
+        required: false
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
+
+permissions:
+  contents: write
+
+jobs:
+  drip:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: main
+
+      - name: Configure Git
+        run: |
+          git config user.name "Nilesh"
+          git config user.email "nilesharmal24899@gmail.com"
+
+      - name: Drip Commits
+        run: |
+          # Ensure source-stage branch is fetched
+          git fetch origin source-stage:source-stage || true
+
+          # Check if we already committed today (in IST = UTC + 5:30)
+          NOW_EPOCH=$(date +%s)
+          IST_EPOCH=$(( NOW_EPOCH + 19800 ))
+          TODAY_IST=$(date -u -r $IST_EPOCH +%Y-%m-%d 2>/dev/null || date -u -d @$IST_EPOCH +%Y-%m-%d)
+          
+          echo "Current date in IST: $TODAY_IST"
+
+          COMMITS_TODAY=$(git log --format="%ct" -n 50 | while read ts; do
+            T_IST=$(( ts + 19800 ))
+            D_IST=$(date -u -r $T_IST +%Y-%m-%d 2>/dev/null || date -u -d @$T_IST +%Y-%m-%d)
+            if [ "$D_IST" = "$TODAY_IST" ]; then
+              echo "1"
+            fi
+          done | wc -l | tr -d ' ')
+
+          echo "Commits made today: $COMMITS_TODAY"
+
+          if [ "${{ github.event.inputs.force }}" != "true" ] && [ "$COMMITS_TODAY" -ge 1 ] && [ -z "${{ github.event.inputs.num_commits }}" ]; then
+            echo "✅ Already committed $COMMITS_TODAY time(s) today. Daily activity goal satisfied!"
+            exit 0
+          fi
+
+          # Find unmerged commits from source-stage
+          COMMITS=$(git cherry main source-stage | grep '^+ ' | awk '{print $2}')
+          COUNT=$(echo "$COMMITS" | grep -v '^$' | wc -l | tr -d ' ')
+          echo "Total remaining commits on source-stage: $COUNT"
+
+          if [ "$COUNT" -eq 0 ]; then
+            echo "🎉 All commits have already been dripped to main! Repository is complete."
+            exit 0
+          fi
+
+          TARGET="${{ github.event.inputs.num_commits }}"
+          if [ -z "$TARGET" ]; then
+            TARGET=$(( 1 + RANDOM % 3 ))
+          fi
+
+          if [ "$TARGET" -gt "$COUNT" ]; then
+            TARGET=$COUNT
+          fi
+
+          echo "🚀 Dripping $TARGET commit(s) today..."
+
+          SELECTED=$(echo "$COMMITS" | head -n "$TARGET")
+          for HASH in $SELECTED; do
+            MSG=$(git log -1 --format="%s" "$HASH")
+            echo "Applying: $MSG ($HASH)"
+            git cherry-pick --allow-empty "$HASH"
+            NOW_ISO=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+            GIT_COMMITTER_DATE="$NOW_ISO" git commit --amend --no-edit --date="$NOW_ISO"
+          done
+
+          git push origin main
+          echo "✅ Done! Successfully pushed $TARGET commit(s) to main."

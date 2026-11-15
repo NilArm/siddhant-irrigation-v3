@@ -1,0 +1,16 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Production build
+dist/
+build/
+
+# Environment
+.env
+.env.local
+
+# System
+.DS_Store
+Thumbs.db
